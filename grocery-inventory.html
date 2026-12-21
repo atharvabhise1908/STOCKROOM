@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grocery Stock Manager</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap">
+<style>
+:root{--bg:#f2f6f3;--card:#fff;--ink:#12281c;--mute:#5d7366;--line:#d8e2db;--green:#166534;--on:#fff;--warn:#c2361f;--warnbg:#fde8e3;--amb:#8a5a00;--ambbg:#fff1cc;--okbg:#dff3e5;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a14;--card:#17261d;--ink:#e7f2ea;--mute:#93aa9b;--line:#2a3d31;--green:#4ade80;--on:#06240f;--warn:#ff8a73;--warnbg:#3d1d17;--amb:#ffd166;--ambbg:#3a2e0d;--okbg:#173a25;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a14;--card:#17261d;--ink:#e7f2ea;--mute:#93aa9b;--line:#2a3d31;--green:#4ade80;--on:#06240f;--warn:#ff8a73;--warnbg:#3d1d17;--amb:#ffd166;--ambbg:#3a2e0d;--okbg:#173a25;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:84px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:28px;line-height:1.1;margin:8px 0 2px;font-weight:800;letter-spacing:-.02em}
+h2{font-size:18px;margin:22px 0 8px;font-weight:700}
+.sub{color:var(--mute);margin:0 0 14px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font-size:26px;font-weight:800;letter-spacing:-.02em}
+.stat span{color:var(--mute);font-size:14px}
+.stat.hot b{color:var(--warn)}
+.row{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.row .main{flex:1;min-width:0;cursor:pointer}
+.row .name{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .meta{font-size:13px;color:var(--mute)}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;margin-right:4px}
+.b-low{background:var(--warnbg);color:var(--warn)}.b-exp{background:var(--ambbg);color:var(--amb)}.b-ok{background:var(--okbg);color:var(--green)}
+.qty{display:flex;align-items:center;gap:6px}
+.qty output{min-width:34px;text-align:center;font-weight:800;font-size:18px}
+button,input,select{font:inherit;color:inherit}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;min-width:44px;height:44px;font-size:22px;font-weight:700;cursor:pointer}
+.btn:focus-visible,.tab:focus-visible,.chip:focus-visible,.pri:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.btn.plus{background:var(--green);color:var(--on);border-color:var(--green)}
+.pri{background:var(--green);color:var(--on);border:0;border-radius:12px;height:48px;padding:0 18px;font-weight:700;cursor:pointer}
+.ghost{background:none;border:1px solid var(--line);border-radius:12px;height:48px;padding:0 18px;cursor:pointer}
+.danger{color:var(--warn)}
+input,select{width:100%;height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card)}
+.tools{display:flex;gap:8px;margin-bottom:10px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;height:38px;padding:0 14px;white-space:nowrap;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--green);color:var(--on);border-color:var(--green)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+.tab{flex:1;max-width:200px;height:48px;border:0;background:none;font-weight:700;color:var(--mute);border-radius:10px;cursor:pointer}
+.tab[aria-current="page"]{color:var(--green);background:var(--okbg)}
+.empty{text-align:center;color:var(--mute);padding:28px 10px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{background:var(--bg);width:100%;max-width:640px;max-height:92%;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{font-size:13px;color:var(--mute);display:block;margin-bottom:3px}
+.full{grid-column:1/-1}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;z-index:30;display:flex;gap:12px;align-items:center}
+.toast button{background:none;border:0;color:inherit;font-weight:800;text-decoration:underline;cursor:pointer;min-height:32px}
+.cam{background:#000;border-radius:12px;overflow:hidden;min-height:200px}.cam video{width:100%;display:block}
+.top{display:flex;justify-content:space-between;align-items:flex-start}
+@media (prefers-reduced-motion:no-preference){.toast{animation:up .2s}@keyframes up{from{opacity:0;transform:translate(-50%,8px)}}}
+@media (min-width:900px){
+body{padding:68px 0 32px}
+nav{top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line);padding:8px 16px}
+.tab{max-width:160px}
+main{max-width:1100px;padding:28px 32px;display:grid;grid-template-columns:1fr 1fr;column-gap:16px;align-content:start}
+main>*:not(.row){grid-column:1/-1}
+h1{font-size:36px}
+.stats{grid-template-columns:repeat(4,1fr);gap:14px}
+.stat{padding:18px}.stat b{font-size:32px}
+.tools input{max-width:420px}
+.row{padding:12px 16px}
+.btn:hover,.chip:hover,.ghost:hover{border-color:var(--green)}
+.pri:hover{filter:brightness(1.1)}
+.row:hover{border-color:var(--green)}
+.ov{align-items:center}
+.sheet{max-width:560px;max-height:90%;border-radius:18px}
+.toast{bottom:24px}
+}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav><button class="tab" data-tab="home">Home</button><button class="tab" data-tab="stock">Stock</button><button class="tab" data-tab="sell">Sell</button></nav>
+<div id="layer"></div>
+<script>
+var K="grocery-stock-v2",CATS=["Produce","Dairy","Bakery","Grains","Drinks","Snacks","Household"];
+function day(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
+var S=null;
+try{var raw=localStorage.getItem(K);if(raw)S=JSON.parse(raw)}catch(e){}
+if(!S||!S.items){S={items:[
+{id:1,code:"8901000000011",name:"Bananas",cat:"Produce",qty:18,min:12,cost:35,price:50,unit:"kg",exp:day(2),wk:30},
+{id:2,code:"8901000000028",name:"Whole milk 1L",cat:"Dairy",qty:6,min:10,cost:60,price:68,unit:"pc",exp:day(5),wk:28},
+{id:3,code:"8901000000035",name:"Sliced bread",cat:"Bakery",qty:14,min:8,cost:35,price:45,unit:"pc",exp:day(3),wk:22},
+{id:4,code:"8901000000042",name:"Basmati rice 5kg",cat:"Grains",qty:9,min:5,cost:520,price:649,unit:"bag",exp:day(300),wk:5},
+{id:5,code:"8901000000059",name:"Eggs tray of 12",cat:"Dairy",qty:4,min:8,cost:80,price:96,unit:"tray",exp:day(12),wk:14},
+{id:6,code:"8901000000066",name:"Orange juice 1L",cat:"Drinks",qty:20,min:6,cost:95,price:120,unit:"pc",exp:day(40),wk:8},
+{id:7,code:"8901000000073",name:"Tomatoes",cat:"Produce",qty:25,min:10,cost:24,price:40,unit:"kg",exp:day(-1),wk:18},
+{id:8,code:"8901000000080",name:"Dish soap",cat:"Household",qty:11,min:4,cost:85,price:110,unit:"pc",exp:"",wk:3}],sales:[],next:9}}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+var tab="home",filter="All",q="",cat="All";
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function money(n){return "₹"+n.toLocaleString("en-IN",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})}
+function dleft(it){if(!it.exp)return 999;return Math.round((new Date(it.exp+"T00:00:00")-new Date(day(0)+"T00:00:00"))/864e5)}
+function low(it){return it.qty<=it.min}
+function soon(it){return dleft(it)<=3}
+function badges(it){var h="";if(it.qty===0)h+='<span class="badge b-low">Out of stock</span>';else if(low(it))h+='<span class="badge b-low">Low stock</span>';var d=dleft(it);if(d<0)h+='<span class="badge b-exp">Expired</span>';else if(d<=3)h+='<span class="badge b-exp">Expires in '+d+'d</span>';if(!h)h='<span class="badge b-ok">Good</span>';return h}
+function suggest(it){return Math.max(0,Math.ceil(it.wk*1.5-it.qty))}
+function row(it,mode){return '<div class="row"><div class="main" data-act="edit" data-id="'+it.id+'"><div class="name">'+esc(it.name)+'</div><div class="meta">'+badges(it)+esc(it.cat)+' · '+money(it.price)+'/'+esc(it.unit)+'</div></div><div class="qty"><button class="btn" aria-label="Sell one '+esc(it.name)+'" data-act="sell" data-id="'+it.id+'">−</button><output>'+it.qty+'</output><button class="btn plus" aria-label="Add one '+esc(it.name)+'" data-act="add" data-id="'+it.id+'">+</button></div></div>'}
+function render(){
+ var A=document.getElementById("app"),I=S.items,h="";
+ document.querySelectorAll(".tab").forEach(function(b){if(b.dataset.tab===tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+ if(tab==="home"){
+  var val=I.reduce(function(a,i){return a+i.qty*i.cost},0),lows=I.filter(low),exps=I.filter(soon);
+  var t0=day(0),today=S.sales.filter(function(s){return s.t===t0}).reduce(function(a,s){return a+s.amt},0);
+  h+='<div class="top"><div><h1>Today at the shop</h1><p class="sub">'+I.length+' products tracked</p></div></div>';
+  h+='<div class="stats"><div class="stat"><b>'+money(today)+'</b><span>Sold today</span></div><div class="stat"><b>'+money(val)+'</b><span>Stock value (at cost)</span></div><div class="stat'+(lows.length?' hot':'')+'"><b>'+lows.length+'</b><span>Running low</span></div><div class="stat'+(exps.length?' hot':'')+'"><b>'+exps.length+'</b><span>Expiring or expired</span></div></div>';
+  h+='<h2>Reorder soon</h2>';
+  if(!lows.length)h+='<p class="empty">Nothing is running low. Nice.</p>';
+  lows.forEach(function(it){h+='<div class="row"><div class="main" data-act="edit" data-id="'+it.id+'"><div class="name">'+esc(it.name)+'</div><div class="meta">'+it.qty+' left · sells about '+it.wk+'/week</div></div><div><b>Order '+suggest(it)+'</b></div></div>'});
+  h+='<h2>Check dates</h2>';
+  if(!exps.length)h+='<p class="empty">No items near expiry.</p>';
+  exps.sort(function(a,b){return dleft(a)-dleft(b)}).forEach(function(it){h+=row(it)});
+  h+='<p class="sub" style="margin-top:20px">Data is saved on this device only.</p><button class="ghost" data-act="theme">Switch light or dark</button> <button class="ghost danger" data-act="reset">Reset sample data</button>';
+ }
+ if(tab==="stock"||tab==="sell"){
+  var sell=tab==="sell";
+  h+='<div class="top"><div><h1>'+(sell?"Record a sale":"All stock")+'</h1><p class="sub">'+(sell?"Tap − each time you sell one. Mistake? Tap Undo.":"Tap + when new stock arrives. Tap a name to edit.")+'</p></div>'+(sell?'':'<button class="pri" data-act="new">Add item</button>')+'</div>';
+  h+='<div class="tools"><input id="q" type="search" placeholder="Search products" aria-label="Search products" value="'+esc(q)+'"><button class="pri" data-act="scan">Scan</button></div>';
+  h+='<div class="chips">'+["All","Low","Expiring"].concat(CATS).map(function(c){return '<button class="chip" data-act="chip" data-v="'+c+'" aria-pressed="'+(filter===c)+'">'+c+'</button>'}).join("")+'</div>';
+  var L=I.filter(function(it){var m=it.name.toLowerCase().indexOf(q.toLowerCase())>-1;if(!m)return false;if(filter==="All")return true;if(filter==="Low")return low(it);if(filter==="Expiring")return soon(it);return it.cat===filter});
+  if(!L.length)h+='<p class="empty">No products match. Try another search or filter.</p>';
+  L.forEach(function(it){h+=row(it)});
+ }
+ var had=document.activeElement&&document.activeElement.id==="q";
+ A.innerHTML=h;
+ if(had){var e=document.getElementById("q");e.focus();e.setSelectionRange(q.length,q.length)}
+}
+var undo=null,tt=null;
+function toast(msg,fn){var l=document.getElementById("layer");var o=l.querySelector(".toast");if(o)o.remove();var d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.innerHTML="<span>"+msg+"</span>"+(fn?'<button data-act="undo">Undo</button>':"");l.appendChild(d);undo=fn;clearTimeout(tt);tt=setTimeout(function(){d.remove();undo=null},4000)}
+function find(id){return S.items.filter(function(i){return i.id==id})[0]}
+function form(it,code){
+ var n=!it;it=it||{code:code||"",name:"",cat:"Produce",qty:0,min:5,cost:0,price:0,unit:"pc",exp:"",wk:0};
+ function f(id,lab,val,type,cls){return '<div class="'+(cls||"")+'"><label for="f_'+id+'">'+lab+'</label><input id="f_'+id+'" type="'+(type||"text")+'" '+(type==="number"?'step="any" min="0" inputmode="decimal" ':"")+'value="'+esc(val)+'"></div>'}
+ var h='<div class="ov" data-act="close"><div class="sheet" role="dialog" aria-label="Product details"><h2 style="margin-top:0">'+(n?"Add item":"Edit item")+'</h2><div class="grid">'+f("name","Product name",it.name,"text","full")+'<div class="full"><label for="f_code">Barcode</label><div class="tools" style="margin:0"><input id="f_code" inputmode="numeric" value="'+esc(it.code||"")+'"><button class="pri" data-act="fscan">Scan</button></div></div><div><label for="f_cat">Category</label><select id="f_cat">'+CATS.map(function(c){return '<option'+(c===it.cat?" selected":"")+'>'+c+'</option>'}).join("")+'</select></div>'+f("unit","Unit (pc, kg, bag)",it.unit)+f("qty","In stock",it.qty,"number")+f("min","Warn me at or below",it.min,"number")+f("cost","Cost price (₹)",it.cost,"number")+f("price","Selling price (₹)",it.price,"number")+f("exp","Expiry date",it.exp,"date")+f("wk","Sells per week",it.wk,"number")+'</div><p id="err" class="danger" role="alert"></p><div style="display:flex;gap:8px;margin-top:12px"><button class="pri" data-act="save" data-id="'+(n?"":it.id)+'">Save item</button><button class="ghost" data-act="cancel">Cancel</button>'+(n?"":'<button class="ghost danger" data-act="del" data-id="'+it.id+'">Delete</button>')+'</div></div></div>';
+ document.getElementById("layer").insertAdjacentHTML("beforeend",h);document.getElementById("f_name").focus()
+}
+function v(id){return document.getElementById("f_"+id).value}
+document.addEventListener("click",function(e){
+ var t=e.target.closest("[data-act],[data-tab]");if(!t)return;
+ if(t.dataset.tab){tab=t.dataset.tab;filter="All";q="";render();window.scrollTo(0,0);return}
+ var a=t.dataset.act,id=t.dataset.id,it;
+ if(a==="close"){if(e.target===t)document.querySelector(".ov").remove();return}
+ if(a==="cancel"){document.querySelector(".ov").remove()}
+ else if(a==="sell"){it=find(id);if(it.qty<1){toast("Already out of stock");return}it.qty--;S.sales.push({id:it.id,t:day(0),amt:it.price});save();render();toast("Sold 1 "+esc(it.name),function(){it.qty++;S.sales.pop();save();render()})}
+ else if(a==="add"){it=find(id);it.qty++;save();render();toast("Added 1 "+esc(it.name),function(){it.qty--;save();render()})}
+ else if(a==="undo"){if(undo)undo();document.querySelector(".toast").remove();undo=null}
+ else if(a==="chip"){filter=t.dataset.v;render()}
+ else if(a==="scan")scan(function(c){var it=S.items.filter(function(i){return i.code===c})[0];if(!it){form(null,c);toast("New barcode. Add this item.");return}if(tab==="sell")sellOne(it);else addOne(it)});
+ else if(a==="fscan")scan(function(c){document.getElementById("f_code").value=c});
+ else if(a==="new")form();
+ else if(a==="edit")form(find(id));
+ else if(a==="save"){
+  var name=v("name").trim();if(!name){document.getElementById("err").textContent="Enter a product name.";return}
+  var o={code:v("code").trim(),name:name,cat:v("cat"),unit:v("unit")||"pc",qty:Math.max(0,+v("qty")||0),min:+v("min")||0,cost:+v("cost")||0,price:+v("price")||0,exp:v("exp"),wk:+v("wk")||0};
+  if(id){Object.assign(find(id),o)}else{o.id=S.next++;S.items.push(o)}
+  save();document.querySelector(".ov").remove();render();toast("Saved "+esc(name))}
+ else if(a==="del"){it=find(id);var idx=S.items.indexOf(it);S.items.splice(idx,1);save();document.querySelector(".ov").remove();render();toast("Deleted "+esc(it.name),function(){S.items.splice(idx,0,it);save();render()})}
+ else if(a==="theme"){var r=document.documentElement,dk=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;r.dataset.theme=dk?"light":"dark"}
+ else if(a==="reset"){try{localStorage.removeItem(K)}catch(x){}location.reload()}
+});
+function sellOne(it){if(it.qty<1){toast("Already out of stock: "+esc(it.name));return}it.qty--;S.sales.push({id:it.id,t:day(0),amt:it.price});save();render();toast("Sold 1 "+esc(it.name),function(){it.qty++;S.sales.pop();save();render()})}
+function addOne(it){it.qty++;save();render();toast("Added 1 "+esc(it.name),function(){it.qty--;save();render()})}
+var scanner=null;
+function stopScan(){if(scanner){scanner.stop();scanner=null}var o=document.getElementById("scanov");if(o)o.remove()}
+function scan(cb){
+ document.getElementById("layer").insertAdjacentHTML("beforeend",'<div class="ov" id="scanov"><div class="sheet" role="dialog" aria-label="Scan barcode"><h2 style="margin-top:0">Scan barcode</h2><div class="cam"><video id="vid" playsinline muted></video><div id="qr"></div></div><p id="scst" class="sub" role="status">Starting camera…</p><div class="tools"><input id="manual" inputmode="numeric" placeholder="Or type the barcode number" aria-label="Barcode number"><button class="pri" id="mgo">Use</button></div><button class="ghost" id="scx">Close</button></div></div>');
+ var done=false,stream=null,timer=null,h5=null,vid=document.getElementById("vid");
+ function st(m){var e=document.getElementById("scst");if(e)e.textContent=m}
+ function hit(c){if(done||!c)return;done=true;stopScan();cb(String(c).trim())}
+ scanner={stop:function(){clearInterval(timer);if(stream)stream.getTracks().forEach(function(t){t.stop()});if(h5){try{h5.stop()}catch(e){}}}};
+ document.getElementById("mgo").onclick=function(){hit(document.getElementById("manual").value)};
+ document.getElementById("scx").onclick=stopScan;
+ function fb(){vid.style.display="none";function go(){h5=new Html5Qrcode("qr");h5.start({facingMode:"environment"},{fps:10},function(t){hit(t)},function(){}).then(function(){st("Point the camera at the barcode")}).catch(function(){st("Camera not available. Type the number below.")})}
+  if(window.Html5Qrcode){go();return}
+  var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js";s.onload=go;s.onerror=function(){st("Scanner could not load. Type the number below.")};document.head.appendChild(s)}
+ if(window.BarcodeDetector&&navigator.mediaDevices){
+  navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}).then(function(s){stream=s;vid.srcObject=s;vid.play();st("Point the camera at the barcode");var d=new BarcodeDetector();timer=setInterval(function(){d.detect(vid).then(function(r){if(r.length)hit(r[0].rawValue)}).catch(function(){})},300)}).catch(function(){st("Camera not available. Type the number below.")})
+ }else if(navigator.mediaDevices){fb()}else{vid.style.display="none";st("Camera not available. Type the number below.")}
+}
+document.addEventListener("input",function(e){if(e.target.id==="q"){q=e.target.value;render()}});
+render();
+</script>
+</body>
+</html>
